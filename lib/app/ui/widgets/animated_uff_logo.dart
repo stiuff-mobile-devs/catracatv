@@ -1,3 +1,4 @@
+import 'package:catracatv/app/ui/widgets/uff_logo.dart';
 import 'package:flutter/material.dart';
 
 /// Logo da UFF em branco, com a mesma animação suave do UFF Mobile Plus.
@@ -42,15 +43,7 @@ class _AnimatedUffLogoState extends State<AnimatedUffLogo>
       ),
       child: FadeTransition(
         opacity: _opacity,
-        child: Image.asset(
-          'assets/logos/uff_logo.png',
-          width: widget.width,
-          // O original é azul: pinta de branco para aparecer no fundo escuro.
-          color: Colors.white,
-          // O arquivo tem cerca de 2000 px; reduz para poupar memória da TV.
-          cacheWidth: 1120,
-          semanticLabel: 'UFF',
-        ),
+        child: UffLogo(width: widget.width),
       ),
     );
   }

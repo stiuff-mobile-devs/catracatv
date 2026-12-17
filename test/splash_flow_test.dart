@@ -47,29 +47,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1900));
     expect(find.text(AppTexts.appName), findsOneWidget);
     expect(find.text('v9.9.9'), findsOneWidget);
-    expect(find.text(AppTexts.loginUnderConstruction), findsNothing);
+    expect(find.text(AppTexts.loginTitle), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 200));
     await finishTransition(tester);
-    expect(find.text(AppTexts.loginUnderConstruction), findsOneWidget);
+    expect(find.text(AppTexts.loginTitle), findsOneWidget);
     expect(find.text(AppTexts.universityRestaurant), findsNothing);
   });
 
   testWidgets('espera o carregamento que passa de 2 segundos', (tester) async {
     await openApp(tester, loadingTime: const Duration(seconds: 4));
     await tester.pump(const Duration(seconds: 3));
-    expect(find.text(AppTexts.loginUnderConstruction), findsNothing);
+    expect(find.text(AppTexts.loginTitle), findsNothing);
 
     await tester.pump(const Duration(seconds: 1));
     await finishTransition(tester);
-    expect(find.text(AppTexts.loginUnderConstruction), findsOneWidget);
+    expect(find.text(AppTexts.loginTitle), findsOneWidget);
   });
 
-  testWidgets('OK no botão em foco gira a tela sem sair dela', (tester) async {
+  testWidgets('botão Girar tela gira sem sair do login', (tester) async {
     await openApp(tester);
     await tester.pump(const Duration(seconds: 2));
     await finishTransition(tester);
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(
@@ -80,7 +82,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(orientationService.current.value, ScreenOrientation.landscape);
-    expect(find.text(AppTexts.loginUnderConstruction), findsOneWidget);
+    expect(find.text(AppTexts.loginTitle), findsOneWidget);
   });
 
   for (final orientation in ScreenOrientation.values) {
@@ -107,7 +109,7 @@ void main() {
 
           await tester.pump(const Duration(seconds: 2));
           await finishTransition(tester);
-          expectInside(AppTexts.loginUnderConstruction);
+          expectInside(AppTexts.loginTitle);
           expectInside(AppTexts.rotateScreen);
           expect(tester.takeException(), isNull);
         },

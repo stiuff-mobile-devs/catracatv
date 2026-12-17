@@ -9,12 +9,18 @@ class TvButton extends StatefulWidget {
     required this.onPressed,
     this.icon,
     this.autofocus = false,
+    this.focusNode,
+    this.width,
   });
 
   final String label;
   final VoidCallback onPressed;
   final IconData? icon;
   final bool autofocus;
+  final FocusNode? focusNode;
+
+  /// Largura fixa, para alinhar botões empilhados. Sem ela, segue o texto.
+  final double? width;
 
   @override
   State<TvButton> createState() => _TvButtonState();
@@ -30,6 +36,7 @@ class _TvButtonState extends State<TvButton> {
     return Semantics(
       button: true,
       child: FocusableActionDetector(
+        focusNode: widget.focusNode,
         autofocus: widget.autofocus,
         onFocusChange: (focused) => setState(() => _focused = focused),
         actions: {
@@ -47,6 +54,7 @@ class _TvButtonState extends State<TvButton> {
             duration: _duration,
             child: AnimatedContainer(
               duration: _duration,
+              width: widget.width,
               padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 20),
               decoration: BoxDecoration(
                 color: _focused ? AppColors.mediumBlue : Colors.white12,
@@ -58,6 +66,7 @@ class _TvButtonState extends State<TvButton> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (widget.icon != null) ...[
                     Icon(widget.icon, color: Colors.white, size: 40),

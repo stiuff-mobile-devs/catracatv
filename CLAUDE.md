@@ -34,6 +34,7 @@ O padrão de organização é o do UFF Mobile Plus. **Código em inglês, coment
 
 - Use as **mesmas funções do UFF Mobile Plus**: mesmas chamadas, parâmetros, respostas e regras, e a mesma coleção do Firebase.
 - Adapte só imports, injeção, telas de TV e logs que exponham dados pessoais.
+- O login é só com Google (`@id.uff.br`). O SCTM receberá o token do Google, com o token do IdUFF nulo.
 - Mudança de regra de acesso, cobrança ou registro só com aprovação. Leia antes a **parte 12** e apresente os pontos que se aplicam.
 
 ## Termos (use nas telas)
