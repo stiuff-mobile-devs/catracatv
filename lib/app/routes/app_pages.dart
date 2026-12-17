@@ -1,3 +1,5 @@
+import 'package:catracatv/app/modules/home/bindings/home_bindings.dart';
+import 'package:catracatv/app/modules/home/ui/home_page.dart';
 import 'package:catracatv/app/modules/login/bindings/login_bindings.dart';
 import 'package:catracatv/app/modules/login/ui/login_page.dart';
 import 'package:catracatv/app/modules/splash/bindings/splash_bindings.dart';
@@ -16,6 +18,11 @@ abstract final class AppPages {
       name: Routes.login,
       page: () => const LoginPage(),
       binding: LoginBindings(),
+    ),
+    GetPage(
+      name: Routes.home,
+      page: () => const HomePage(),
+      binding: HomeBindings(),
     ),
   ];
 }

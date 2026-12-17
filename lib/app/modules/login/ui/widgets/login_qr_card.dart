@@ -13,7 +13,7 @@ class LoginQrCard extends StatelessWidget {
   static const _size = 440.0;
 
   final LoginStatus status;
-  final String qrData;
+  final String? qrData;
 
   @override
   Widget build(BuildContext context) {
@@ -25,13 +25,13 @@ class LoginQrCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(32),
       ),
-      child: switch (status) {
-        LoginStatus.waitingApproval => QrImageView(
-          data: qrData,
+      child: switch (qrData) {
+        final data? => QrImageView(
+          data: data,
           padding: EdgeInsets.zero,
           semanticsLabel: AppTexts.loginQrLabel,
         ),
-        LoginStatus.generatingCode => const Center(
+        null when status.isBusy => const Center(
           child: SizedBox.square(
             dimension: 120,
             child: CircularProgressIndicator(
@@ -40,7 +40,7 @@ class LoginQrCard extends StatelessWidget {
             ),
           ),
         ),
-        _ => Icon(
+        null => Icon(
           LoginStatusMessage.iconFor(status),
           size: 220,
           color: AppColors.darkBlue,

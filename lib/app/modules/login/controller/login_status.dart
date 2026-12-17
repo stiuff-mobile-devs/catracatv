@@ -2,13 +2,20 @@
 enum LoginStatus {
   generatingCode,
   waitingApproval,
+  checkingAccess,
   codeExpired,
+  deniedOnPhone,
   offline,
-  notAllowed;
+  rejected,
+  notAllowed,
+  verificationUnavailable,
+  manualUnavailable,
+  misconfigured;
+
+  /// O app está trabalhando; não há nada para a pessoa fazer.
+  bool get isBusy => this == generatingCode || this == checkingAccess;
 
   /// Se a pessoa precisa agir para tentar de novo.
-  bool get canRetry => switch (this) {
-    codeExpired || offline || notAllowed => true,
-    generatingCode || waitingApproval => false,
-  };
+  bool get canRetry =>
+      !isBusy && this != waitingApproval && this != misconfigured;
 }

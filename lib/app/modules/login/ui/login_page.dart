@@ -1,5 +1,6 @@
 import 'package:catracatv/app/modules/login/controller/login_controller.dart';
 import 'package:catracatv/app/modules/login/controller/login_status.dart';
+import 'package:catracatv/app/modules/login/data/device_code.dart';
 import 'package:catracatv/app/modules/login/ui/widgets/login_actions.dart';
 import 'package:catracatv/app/modules/login/ui/widgets/login_qr_card.dart';
 import 'package:catracatv/app/modules/login/ui/widgets/login_status_message.dart';
@@ -19,18 +20,19 @@ class LoginPage extends GetView<LoginController> {
       body: TvBackground(
         child: Obx(() {
           final status = controller.status.value;
+          final code = controller.code.value;
           return LayoutBuilder(
             builder: (context, constraints) =>
                 constraints.maxHeight > constraints.maxWidth
-                ? _buildPortrait(status)
-                : _buildLandscape(status),
+                ? _buildPortrait(status, code)
+                : _buildLandscape(status, code),
           );
         }),
       ),
     );
   }
 
-  Widget _buildPortrait(LoginStatus status) {
+  Widget _buildPortrait(LoginStatus status, DeviceCode? code) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -39,20 +41,18 @@ class LoginPage extends GetView<LoginController> {
         ),
         Column(
           children: [
-            _qrCard(status),
+            _qrCard(status, code),
             const SizedBox(height: 28),
             LoginStatusMessage(status: status),
-            const SizedBox(height: 12),
-            const _SampleNotice(),
           ],
         ),
-        _steps(status),
+        LoginSteps(code: code),
         _actions(status),
       ],
     );
   }
 
-  Widget _buildLandscape(LoginStatus status) {
+  Widget _buildLandscape(LoginStatus status, DeviceCode? code) {
     return Row(
       children: [
         Expanded(
@@ -62,11 +62,9 @@ class LoginPage extends GetView<LoginController> {
             children: [
               const UffLogo(width: 240),
               const SizedBox(height: 40),
-              _qrCard(status),
+              _qrCard(status, code),
               const SizedBox(height: 28),
               LoginStatusMessage(status: status),
-              const SizedBox(height: 12),
-              const _SampleNotice(),
             ],
           ),
         ),
@@ -79,7 +77,7 @@ class LoginPage extends GetView<LoginController> {
             children: [
               const _Title(),
               const SizedBox(height: 40),
-              _steps(status),
+              LoginSteps(code: code),
               const SizedBox(height: 48),
               _actions(status),
             ],
@@ -89,14 +87,8 @@ class LoginPage extends GetView<LoginController> {
     );
   }
 
-  Widget _qrCard(LoginStatus status) =>
-      LoginQrCard(status: status, qrData: controller.qrData);
-
-  Widget _steps(LoginStatus status) => LoginSteps(
-    userCode: status == LoginStatus.waitingApproval
-        ? controller.userCode
-        : null,
-  );
+  Widget _qrCard(LoginStatus status, DeviceCode? code) =>
+      LoginQrCard(status: status, qrData: code?.verificationUrl);
 
   Widget _actions(LoginStatus status) => LoginActions(
     status: status,
@@ -118,20 +110,6 @@ class _Title extends StatelessWidget {
         fontSize: 68,
         fontWeight: FontWeight.w700,
       ),
-    );
-  }
-}
-
-/// PROVISÓRIO: avisa que o código é de exemplo. Sai na lógica de login.
-class _SampleNotice extends StatelessWidget {
-  const _SampleNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Text(
-      AppTexts.loginSampleNotice,
-      textAlign: TextAlign.center,
-      style: TextStyle(color: Colors.white70, fontSize: 28),
     );
   }
 }

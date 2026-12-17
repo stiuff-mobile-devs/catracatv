@@ -11,17 +11,30 @@ class LoginStatusMessage extends StatelessWidget {
   static IconData iconFor(LoginStatus status) => switch (status) {
     LoginStatus.generatingCode => Icons.hourglass_top,
     LoginStatus.waitingApproval => Icons.phone_android,
+    LoginStatus.checkingAccess => Icons.verified_user_outlined,
     LoginStatus.codeExpired => Icons.timer_off_outlined,
+    LoginStatus.deniedOnPhone => Icons.phonelink_erase,
     LoginStatus.offline => Icons.wifi_off,
+    LoginStatus.rejected => Icons.error_outline,
     LoginStatus.notAllowed => Icons.block,
+    LoginStatus.verificationUnavailable => Icons.cloud_off,
+    LoginStatus.manualUnavailable => Icons.no_accounts_outlined,
+    LoginStatus.misconfigured => Icons.build_outlined,
   };
 
   static String textFor(LoginStatus status) => switch (status) {
     LoginStatus.generatingCode => AppTexts.loginGeneratingCode,
     LoginStatus.waitingApproval => AppTexts.loginWaitingApproval,
+    LoginStatus.checkingAccess => AppTexts.loginCheckingAccess,
     LoginStatus.codeExpired => AppTexts.loginCodeExpired,
+    LoginStatus.deniedOnPhone => AppTexts.loginDeniedOnPhone,
     LoginStatus.offline => AppTexts.loginOffline,
+    LoginStatus.rejected => AppTexts.loginRejected,
     LoginStatus.notAllowed => AppTexts.loginNotAllowed,
+    LoginStatus.verificationUnavailable =>
+      AppTexts.loginVerificationUnavailable,
+    LoginStatus.manualUnavailable => AppTexts.loginManualUnavailable,
+    LoginStatus.misconfigured => AppTexts.loginMisconfigured,
   };
 
   @override

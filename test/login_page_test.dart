@@ -1,8 +1,11 @@
 import 'package:catracatv/app/data/services/screen_orientation_service.dart';
+import 'package:catracatv/app/data/services/session_service.dart';
 import 'package:catracatv/app/data/settings/screen_orientation.dart';
 import 'package:catracatv/app/data/settings/settings_repository.dart';
 import 'package:catracatv/app/modules/login/controller/login_controller.dart';
 import 'package:catracatv/app/modules/login/controller/login_status.dart';
+import 'package:catracatv/app/modules/login/data/login_failure.dart';
+import 'package:catracatv/app/modules/login/services/login_service.dart';
 import 'package:catracatv/app/modules/login/ui/login_page.dart';
 import 'package:catracatv/app/modules/login/ui/widgets/login_status_message.dart';
 import 'package:catracatv/app/ui/app_texts.dart';
@@ -17,6 +20,8 @@ import 'fakes.dart';
 
 void main() {
   late LoginController controller;
+  late FakeLoginRepository loginRepository;
+  late FakeSessionRepository sessionRepository;
 
   Future<void> openLogin(
     WidgetTester tester, {
@@ -28,9 +33,21 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(Get.reset);
 
+    loginRepository = FakeLoginRepository();
+    sessionRepository = FakeSessionRepository();
     controller = LoginController(
+      LoginService(
+        loginRepository,
+        SessionService(sessionRepository),
+        missingConfig: const [],
+      ),
       ScreenOrientationService(SettingsRepository(FakeSettingsProvider())),
-    )..status.value = status;
+      // Com um motivo inicial, a tela não começa o login sozinha.
+      initialStatus: status,
+    );
+    if (status == LoginStatus.waitingApproval) {
+      controller.code.value = fakeDeviceCode;
+    }
     Get.put<LoginController>(controller);
 
     await tester.pumpWidget(
@@ -102,25 +119,42 @@ void main() {
   }
 
   testWidgets('o foco acompanha o botão de tentar de novo', (tester) async {
-    await openLogin(tester);
-    expectFocusOn(tester, AppTexts.signInManually);
-
-    controller.status.value = LoginStatus.codeExpired;
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await openLogin(tester, status: LoginStatus.codeExpired);
     expectFocusOn(tester, AppTexts.generateNewCode);
 
     await press(tester, LogicalKeyboardKey.select);
     expect(controller.status.value, LoginStatus.waitingApproval);
+    expect(find.text(fakeDeviceCode.userCode), findsOneWidget);
     expectFocusOn(tester, AppTexts.signInManually);
+
+    // Sem aprovação, o código vence e some da tela.
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    expect(controller.status.value, LoginStatus.codeExpired);
+    expect(find.text(fakeDeviceCode.userCode), findsNothing);
+    expectFocusOn(tester, AppTexts.generateNewCode);
   });
 
-  testWidgets('código vencido some da tela', (tester) async {
-    await openLogin(tester);
-    expect(find.text(controller.userCode), findsOneWidget);
+  testWidgets('login manual que falha orienta a usar o QR code', (
+    tester,
+  ) async {
+    await openLogin(tester, status: LoginStatus.offline);
+    loginRepository.accountError = const LoginException(
+      LoginFailure.manualUnavailable,
+    );
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.select);
 
-    controller.status.value = LoginStatus.codeExpired;
-    await tester.pump();
-    expect(find.text(controller.userCode), findsNothing);
+    expect(controller.status.value, LoginStatus.manualUnavailable);
+    expect(find.text(AppTexts.backToQrCode), findsOneWidget);
+  });
+
+  testWidgets('login manual sem permissão mostra o motivo', (tester) async {
+    await openLogin(tester, status: LoginStatus.offline);
+    sessionRepository.groups = const [];
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.select);
+    expect(controller.status.value, LoginStatus.notAllowed);
   });
 }

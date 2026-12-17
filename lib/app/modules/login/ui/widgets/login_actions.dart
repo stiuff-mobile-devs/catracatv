@@ -64,9 +64,11 @@ class _LoginActionsState extends State<LoginActions> {
             focusNode: _retryFocus,
             autofocus: true,
             icon: Icons.refresh,
-            label: widget.status == LoginStatus.codeExpired
-                ? AppTexts.generateNewCode
-                : AppTexts.tryAgain,
+            label: switch (widget.status) {
+              LoginStatus.codeExpired => AppTexts.generateNewCode,
+              LoginStatus.manualUnavailable => AppTexts.backToQrCode,
+              _ => AppTexts.tryAgain,
+            },
             onPressed: widget.onRetry,
           ),
           const SizedBox(height: 24),

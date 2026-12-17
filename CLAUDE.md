@@ -13,7 +13,7 @@ App Flutter para Google TV que controla a entrada do restaurante universitário 
 ## Este repositório é público
 
 - Nunca versione chaves, hosts, arquivos do Firebase, keystores, o relatório ou dados reais de pessoas. Em testes, use só dados fictícios.
-- Hosts e chaves entram por `--dart-define-from-file`, com o arquivo fora do git.
+- Hosts e chaves ficam em `dart_defines.json`, fora do git, e são lidos pela classe `Secrets` (`env_config.dart`). Valor novo: acrescente o nome, vazio, em `dart_defines.example.json`.
 - Não descreva falhas da catraca em uso no código, em commits, issues ou PRs.
 - Antes de sugerir um commit, confira tudo o que subiria.
 
@@ -34,7 +34,8 @@ O padrão de organização é o do UFF Mobile Plus. **Código em inglês, coment
 
 - Use as **mesmas funções do UFF Mobile Plus**: mesmas chamadas, parâmetros, respostas e regras, e a mesma coleção do Firebase.
 - Adapte só imports, injeção, telas de TV e logs que exponham dados pessoais.
-- O login é só com Google (`@id.uff.br`). O SCTM receberá o token do Google, com o token do IdUFF nulo.
+- O login é só com Google (`@id.uff.br`). O SCTM já aceita só o token do Google: `token` e `iduff_operador` vão vazios.
+- Quem está operando, prazo sem internet e token: só pelo `SessionService`.
 - Mudança de regra de acesso, cobrança ou registro só com aprovação. Leia antes a **parte 12** e apresente os pontos que se aplicam.
 
 ## Termos (use nas telas)
@@ -65,7 +66,8 @@ O padrão de organização é o do UFF Mobile Plus. **Código em inglês, coment
 ```text
 flutter analyze
 flutter test
-flutter build apk --release --target-platform android-arm,android-arm64
+flutter run --dart-define-from-file=dart_defines.json
+flutter build apk --release --target-platform android-arm,android-arm64 --dart-define-from-file=dart_defines.json
 ```
 
 ## Git

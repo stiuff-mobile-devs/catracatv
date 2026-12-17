@@ -1,9 +1,15 @@
+import 'package:catracatv/app/data/firebase/firebase_provider.dart';
 import 'package:catracatv/app/data/hive/hive_vault.dart';
 import 'package:catracatv/app/data/services/app_info_service.dart';
 import 'package:catracatv/app/data/services/screen_orientation_service.dart';
+import 'package:catracatv/app/data/services/session_service.dart';
+import 'package:catracatv/app/data/session/operator_groups_provider.dart';
+import 'package:catracatv/app/data/session/session_repository.dart';
+import 'package:catracatv/app/data/session/session_storage_provider.dart';
 import 'package:catracatv/app/data/settings/settings_provider.dart';
 import 'package:catracatv/app/data/settings/settings_repository.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 
 /// Dependências usadas pelo app inteiro. São permanentes para não serem
 /// descartadas nas trocas de tela.
@@ -24,5 +30,29 @@ class InitialBindings implements Bindings {
       permanent: true,
     );
     Get.put<AppInfoService>(AppInfoService(), permanent: true);
+
+    // Sessão do operador
+    Get.put<http.Client>(http.Client(), permanent: true);
+    Get.put<FirebaseProvider>(FirebaseProvider(), permanent: true);
+    Get.put<OperatorGroupsProvider>(
+      OperatorGroupsProvider(Get.find<http.Client>()),
+      permanent: true,
+    );
+    Get.put<SessionStorageProvider>(
+      SessionStorageProvider(Get.find<HiveVault>()),
+      permanent: true,
+    );
+    Get.put<SessionRepository>(
+      SessionRepository(
+        Get.find<FirebaseProvider>(),
+        Get.find<OperatorGroupsProvider>(),
+        Get.find<SessionStorageProvider>(),
+      ),
+      permanent: true,
+    );
+    Get.put<SessionService>(
+      SessionService(Get.find<SessionRepository>()),
+      permanent: true,
+    );
   }
 }
