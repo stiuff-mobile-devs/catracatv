@@ -1,20 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:catracatv/app/bindings/initial_bindings.dart';
+import 'package:catracatv/app/catraca_tv_app.dart';
+import 'package:catracatv/app/data/services/screen_orientation_service.dart';
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
 
-void main() {
-  runApp(const MainApp());
-}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  InitialBindings().dependencies();
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+  // Antes da primeira tela, para a splash já abrir na posição certa.
+  await Get.find<ScreenOrientationService>().load();
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
-        ),
-      ),
-    );
-  }
+  runApp(const CatracaTvApp());
 }
