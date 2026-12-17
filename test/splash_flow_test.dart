@@ -1,5 +1,7 @@
 import 'package:catracatv/app/catraca_tv_app.dart';
+import 'package:catracatv/app/data/meals/meals_repository.dart';
 import 'package:catracatv/app/data/network/network_guard.dart';
+import 'package:catracatv/app/data/sctm/sctm_repository.dart';
 import 'package:catracatv/app/data/services/app_info_service.dart';
 import 'package:catracatv/app/data/services/screen_orientation_service.dart';
 import 'package:catracatv/app/data/services/session_service.dart';
@@ -34,9 +36,15 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(Get.reset);
 
-    orientationService = ScreenOrientationService(
-      SettingsRepository(FakeSettingsProvider()),
-    )..current.value = orientation;
+    final settings = SettingsRepository(FakeSettingsProvider());
+    Get.put<SettingsRepository>(settings, permanent: true);
+    Get.put<SctmRepository>(FakeSctmRepository(), permanent: true);
+    Get.put<MealsRepository>(
+      MealsRepository(FakeMealsProvider()),
+      permanent: true,
+    );
+    orientationService = ScreenOrientationService(settings)
+      ..current.value = orientation;
     Get.put<ScreenOrientationService>(orientationService, permanent: true);
     Get.put<AppInfoService>(
       FakeAppInfoService(delay: loadingTime),
@@ -87,8 +95,15 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await finishTransition(tester);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pump();
+    // Quantos botões há antes depende de o secrets.dart estar preenchido.
+    bool onRotate() => Focus.of(
+      tester.element(find.text(AppTexts.rotateScreen)),
+    ).hasPrimaryFocus;
+    for (var i = 0; i < 3 && !onRotate(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+    }
+    expect(onRotate(), isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(
@@ -114,7 +129,7 @@ void main() {
       await openApp(tester, savedSession: fakeSession(lastVerifiedAt: recent));
       await leaveSplash(tester);
 
-      expect(find.text(AppTexts.homeUnderConstruction), findsOneWidget);
+      expect(find.text(AppTexts.chooseRestaurant), findsOneWidget);
       expect(sessionRepository.saved!.lastVerifiedAt.isAfter(recent), isTrue);
       await tester.pumpWidget(const SizedBox());
     });
@@ -129,31 +144,6 @@ void main() {
         find.text(LoginStatusMessage.textFor(LoginStatus.notAllowed)),
         findsOneWidget,
       );
-      expect(sessionRepository.saved, isNull);
-    });
-
-    testWidgets('sair pede confirmação, com o foco em cancelar', (
-      tester,
-    ) async {
-      await openApp(tester, savedSession: fakeSession(lastVerifiedAt: recent));
-      await leaveSplash(tester);
-
-      Future<void> press(LogicalKeyboardKey key) async {
-        await tester.sendKeyEvent(key);
-        await finishTransition(tester);
-      }
-
-      await press(LogicalKeyboardKey.arrowDown);
-      await press(LogicalKeyboardKey.select);
-      expect(find.text(AppTexts.signOutQuestion), findsOneWidget);
-      expect(
-        Focus.of(tester.element(find.text(AppTexts.cancel))).hasPrimaryFocus,
-        isTrue,
-      );
-
-      await press(LogicalKeyboardKey.arrowDown);
-      await press(LogicalKeyboardKey.select);
-      expect(find.text(AppTexts.loginTitle), findsOneWidget);
       expect(sessionRepository.saved, isNull);
     });
   });

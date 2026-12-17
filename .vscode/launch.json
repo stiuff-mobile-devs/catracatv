@@ -4,8 +4,7 @@
     {
       "name": "CatracaTV",
       "request": "launch",
-      "type": "dart",
-      "toolArgs": ["--dart-define-from-file=dart_defines.json"]
+      "type": "dart"
     }
   ]
 }

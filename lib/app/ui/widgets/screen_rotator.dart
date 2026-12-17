@@ -1,3 +1,4 @@
+import 'package:catracatv/app/ui/widgets/tv_focus_policy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -50,7 +51,10 @@ class ScreenRotator extends StatelessWidget {
                     // Os tamanhos já são pensados para leitura a distância.
                     textScaler: TextScaler.noScaling,
                   ),
-                  child: child,
+                  child: FocusTraversalGroup(
+                    policy: TvFocusPolicy(quarterTurns: quarterTurns),
+                    child: child,
+                  ),
                 ),
               ),
             ),

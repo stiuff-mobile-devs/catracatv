@@ -1,4 +1,4 @@
-import 'package:catracatv/app/config/env_config.dart';
+import 'package:catracatv/app/config/secrets.dart';
 
 class OperatorGroup {
   const OperatorGroup({this.gid, this.email});

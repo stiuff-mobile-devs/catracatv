@@ -13,7 +13,7 @@ App Flutter para Google TV que controla a entrada do restaurante universitário 
 ## Este repositório é público
 
 - Nunca versione chaves, hosts, arquivos do Firebase, keystores, o relatório ou dados reais de pessoas. Em testes, use só dados fictícios.
-- Hosts e chaves ficam em `dart_defines.json`, fora do git, e são lidos pela classe `Secrets` (`env_config.dart`). Valor novo: acrescente o nome, vazio, em `dart_defines.example.json`.
+- Hosts e chaves ficam em `lib/app/config/secrets.dart`, fora do git. Quem baixa o projeto copia o `secrets.example.dart` para lá e preenche a cópia. Valor novo: acrescente o nome nos dois arquivos (vazio no exemplo) e em `missing_secrets.dart`.
 - Não descreva falhas da catraca em uso no código, em commits, issues ou PRs.
 - Antes de sugerir um commit, confira tudo o que subiria.
 
@@ -64,10 +64,11 @@ O padrão de organização é o do UFF Mobile Plus. **Código em inglês, coment
 ## Comandos
 
 ```text
+cp secrets.example.dart lib/app/config/secrets.dart   # só na primeira vez
 flutter analyze
 flutter test
-flutter run --dart-define-from-file=dart_defines.json
-flutter build apk --release --target-platform android-arm,android-arm64 --dart-define-from-file=dart_defines.json
+flutter run
+flutter build apk --release --target-platform android-arm,android-arm64
 ```
 
 ## Git

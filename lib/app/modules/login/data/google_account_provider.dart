@@ -1,4 +1,4 @@
-import 'package:catracatv/app/config/env_config.dart';
+import 'package:catracatv/app/config/secrets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 /// Login com uma conta Google escolhida na própria TV.

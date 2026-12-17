@@ -1,3 +1,7 @@
+import 'package:catracatv/app/data/meals/meals_provider.dart';
+import 'package:catracatv/app/data/meals/operator_transaction_offline.dart';
+import 'package:catracatv/app/data/sctm/area.dart';
+import 'package:catracatv/app/data/sctm/sctm_repository.dart';
 import 'package:catracatv/app/data/firebase/auth_user.dart';
 import 'package:catracatv/app/data/session/operator_group.dart';
 import 'package:catracatv/app/data/session/operator_session.dart';
@@ -131,3 +135,50 @@ class FakeLoginRepository implements LoginRepository {
   @override
   Future<void> forgetGoogleAccount() async => forgetCalls++;
 }
+
+const fakeAreas = [
+  Area(id: 4, name: 'R.U. do Gragoatá'),
+  Area(id: 9, name: 'R.U. da Praia Vermelha'),
+  Area(id: 12, name: 'R.U. Veterinária'),
+  Area(id: 13, name: 'R.U. HUAP'),
+  Area(id: 14, name: 'R.U. Reitoria'),
+  Area(id: 17, name: 'Coluni'),
+];
+
+class FakeSctmRepository implements SctmRepository {
+  List<Area> areas = fakeAreas;
+  bool available = true;
+  Object? areasError;
+  int areasCalls = 0;
+  String? receivedToken;
+
+  @override
+  Future<List<Area>> getAreas(String googleToken) async {
+    areasCalls++;
+    receivedToken = googleToken;
+    if (areasError case final error?) throw error;
+    return areas;
+  }
+
+  @override
+  Future<bool> isAvailable() async => available;
+}
+
+/// Refeições guardadas, em memória.
+class FakeMealsProvider implements MealsProvider {
+  List<String> stored = [];
+  bool fails = false;
+
+  @override
+  Future<List<String>> readAll() async {
+    if (fails) throw Exception('falha simulada');
+    return stored;
+  }
+}
+
+String fakeMeal(int number, {bool isSynced = false}) =>
+    OperatorTransactionOffline(
+      id: 'refeicao-$number',
+      entryTime: DateTime(2026, 1, 5, 12),
+      isSynced: isSynced,
+    ).toStorage();

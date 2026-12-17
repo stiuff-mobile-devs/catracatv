@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:catracatv/app/config/env_config.dart';
+import 'package:catracatv/app/config/secrets.dart';
 import 'package:catracatv/app/data/network/network_guard.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;

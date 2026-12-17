@@ -1,4 +1,4 @@
-import 'package:catracatv/app/config/env_config.dart';
+import 'package:catracatv/app/config/missing_secrets.dart';
 import 'package:catracatv/app/data/network/network_guard.dart';
 import 'package:catracatv/app/data/services/session_service.dart';
 import 'package:catracatv/app/modules/login/data/device_code.dart';
@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart';
 /// outra ou chamar [cancel] encerra a anterior.
 class LoginService {
   LoginService(this._repository, this._session, {List<String>? missingConfig})
-    : _missingConfig = missingConfig ?? Secrets.missing;
+    : _missingConfig = missingConfig ?? missingSecrets;
 
   // Acréscimo pedido pelo padrão OAuth quando o servidor responde "slow_down".
   static const _slowDownStep = Duration(seconds: 5);
@@ -80,7 +80,7 @@ class LoginService {
   Future<void> _run(Future<void> Function(int attempt) action) async {
     final attempt = ++_attempt;
     if (_missingConfig.isNotEmpty) {
-      debugPrint('Faltam em dart_defines.json: ${_missingConfig.join(', ')}');
+      debugPrint('Faltam em secrets.dart: ${_missingConfig.join(', ')}');
       throw const LoginException(LoginFailure.misconfigured);
     }
     try {

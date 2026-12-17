@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:catracatv/app/data/sctm/area.dart';
 import 'package:catracatv/app/data/settings/screen_orientation.dart';
 import 'package:catracatv/app/data/settings/settings_provider.dart';
 
@@ -6,6 +9,8 @@ class SettingsRepository {
   SettingsRepository(this._provider);
 
   static const _orientationKey = 'screen_orientation';
+  static const _areasKey = 'last_areas';
+  static const _selectedAreaKey = 'selected_area';
 
   final SettingsProvider _provider;
 
@@ -17,4 +22,28 @@ class SettingsRepository {
 
   Future<void> saveOrientation(ScreenOrientation orientation) =>
       _provider.write(_orientationKey, orientation.name);
+
+  /// Última lista de restaurantes recebida do SCTM, ou vazia.
+  Future<List<Area>> getAreas() async {
+    final saved = await _provider.read(_areasKey);
+    if (saved == null) return const [];
+    return [
+      for (final item in jsonDecode(saved) as List)
+        Area.fromJson(item as Map<String, dynamic>),
+    ];
+  }
+
+  Future<void> saveAreas(List<Area> areas) =>
+      _provider.write(_areasKey, jsonEncode(areas));
+
+  /// Último restaurante em que a catraca foi aberta.
+  Future<Area?> getSelectedArea() async {
+    final saved = await _provider.read(_selectedAreaKey);
+    return saved == null
+        ? null
+        : Area.fromJson(jsonDecode(saved) as Map<String, dynamic>);
+  }
+
+  Future<void> saveSelectedArea(Area area) =>
+      _provider.write(_selectedAreaKey, jsonEncode(area));
 }

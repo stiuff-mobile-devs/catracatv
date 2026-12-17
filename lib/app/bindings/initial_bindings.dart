@@ -1,5 +1,9 @@
 import 'package:catracatv/app/data/firebase/firebase_provider.dart';
 import 'package:catracatv/app/data/hive/hive_vault.dart';
+import 'package:catracatv/app/data/meals/meals_provider.dart';
+import 'package:catracatv/app/data/meals/meals_repository.dart';
+import 'package:catracatv/app/data/sctm/sctm_provider.dart';
+import 'package:catracatv/app/data/sctm/sctm_repository.dart';
 import 'package:catracatv/app/data/services/app_info_service.dart';
 import 'package:catracatv/app/data/services/screen_orientation_service.dart';
 import 'package:catracatv/app/data/services/session_service.dart';
@@ -52,6 +56,24 @@ class InitialBindings implements Bindings {
     );
     Get.put<SessionService>(
       SessionService(Get.find<SessionRepository>()),
+      permanent: true,
+    );
+
+    // SCTM e refeições guardadas
+    Get.put<SctmProvider>(
+      SctmProvider(Get.find<http.Client>()),
+      permanent: true,
+    );
+    Get.put<SctmRepository>(
+      SctmRepository(Get.find<SctmProvider>()),
+      permanent: true,
+    );
+    Get.put<MealsProvider>(
+      MealsProvider(Get.find<HiveVault>()),
+      permanent: true,
+    );
+    Get.put<MealsRepository>(
+      MealsRepository(Get.find<MealsProvider>()),
       permanent: true,
     );
   }

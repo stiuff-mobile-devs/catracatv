@@ -6,6 +6,7 @@ abstract final class AppTexts {
   static const rotateScreen = 'Girar tela';
   static const tryAgain = 'Tentar de novo';
   static const cancel = 'Cancelar';
+  static const back = 'Voltar';
 
   // Login
   static const loginTitle = 'Entrar na CatracaTV';
@@ -34,7 +35,18 @@ abstract final class AppTexts {
   static String loginOrOpen(String url) => 'ou abra $url';
 
   // Home
-  static const homeUnderConstruction = 'Home em construção';
+  static const chooseRestaurant = 'Escolha o restaurante';
+  static const refresh = 'Atualizar';
+  static const refreshing = 'Atualizando…';
+  static const checkingSctm = 'Conferindo o SCTM…';
+  static const sctmActive = 'SCTM ativo';
+  static const contingency = 'Contingência';
+  static const usingSavedRestaurants =
+      'O SCTM não enviou os restaurantes. Mostrando os salvos no aparelho.';
+  static const countingPendingMeals = 'Contando as refeições pendentes…';
+  static const allMealsRegistered = 'Todas as refeições estão registradas';
+  static const pendingMealsUnavailable =
+      'Não foi possível contar as refeições pendentes';
   static const signOut = 'Sair';
   static const signOutQuestion =
       'Para entrar de novo, a TV precisa de internet.';
@@ -42,11 +54,22 @@ abstract final class AppTexts {
   static const sessionNeedsNewLogin =
       'A conta Google foi desconectada. Com internet, saia e entre de novo.';
 
-  static String operatorLabel(String name) => 'Operador: $name';
+  static String greeting(String name) => 'Olá, $name';
+
+  static String pendingMeals(int count) => count == 1
+      ? '1 refeição pendente de registro'
+      : '$count refeições pendentes de registro';
+
+  static String signOutKeepsPending(int count) => count == 1
+      ? 'A refeição pendente continua guardada neste aparelho.'
+      : 'As $count refeições pendentes continuam guardadas neste aparelho.';
 
   static String sessionExpiring(int days) => switch (days) {
     <= 0 => 'Conecte a TV à internet hoje, ou será preciso entrar de novo.',
     1 => 'Conecte a TV à internet em até 1 dia.',
     _ => 'Conecte a TV à internet em até $days dias.',
   };
+
+  // Catraca
+  static const turnstileUnderConstruction = 'Catraca em construção';
 }

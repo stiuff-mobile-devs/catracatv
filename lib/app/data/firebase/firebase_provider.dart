@@ -1,4 +1,4 @@
-import 'package:catracatv/app/config/env_config.dart';
+import 'package:catracatv/app/config/secrets.dart';
 import 'package:catracatv/app/data/firebase/auth_user.dart';
 import 'package:catracatv/app/data/network/network_guard.dart';
 import 'package:firebase_auth/firebase_auth.dart';
