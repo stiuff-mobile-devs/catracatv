@@ -2,14 +2,19 @@ import 'package:catracatv/app/data/firebase/firebase_provider.dart';
 import 'package:catracatv/app/data/hive/hive_vault.dart';
 import 'package:catracatv/app/data/meals/meals_provider.dart';
 import 'package:catracatv/app/data/meals/meals_repository.dart';
+import 'package:catracatv/app/data/network/internet_provider.dart';
 import 'package:catracatv/app/data/sctm/sctm_provider.dart';
 import 'package:catracatv/app/data/sctm/sctm_repository.dart';
 import 'package:catracatv/app/data/services/app_info_service.dart';
+import 'package:catracatv/app/data/services/device_status_service.dart';
+import 'package:catracatv/app/data/services/restaurant_service.dart';
+import 'package:catracatv/app/data/services/screen_awake_service.dart';
 import 'package:catracatv/app/data/services/screen_orientation_service.dart';
 import 'package:catracatv/app/data/services/session_service.dart';
 import 'package:catracatv/app/data/session/operator_groups_provider.dart';
 import 'package:catracatv/app/data/session/session_repository.dart';
 import 'package:catracatv/app/data/session/session_storage_provider.dart';
+import 'package:catracatv/app/data/settings/screen_awake_provider.dart';
 import 'package:catracatv/app/data/settings/settings_provider.dart';
 import 'package:catracatv/app/data/settings/settings_repository.dart';
 import 'package:get/get.dart';
@@ -31,6 +36,18 @@ class InitialBindings implements Bindings {
     );
     Get.put<ScreenOrientationService>(
       ScreenOrientationService(Get.find<SettingsRepository>()),
+      permanent: true,
+    );
+    Get.put<ScreenAwakeProvider>(ScreenAwakeProvider(), permanent: true);
+    Get.put<ScreenAwakeService>(
+      ScreenAwakeService(
+        Get.find<ScreenAwakeProvider>(),
+        Get.find<SettingsRepository>(),
+      ),
+      permanent: true,
+    );
+    Get.put<RestaurantService>(
+      RestaurantService(Get.find<SettingsRepository>()),
       permanent: true,
     );
     Get.put<AppInfoService>(AppInfoService(), permanent: true);
@@ -74,6 +91,17 @@ class InitialBindings implements Bindings {
     );
     Get.put<MealsRepository>(
       MealsRepository(Get.find<MealsProvider>()),
+      permanent: true,
+    );
+    Get.put<InternetProvider>(InternetProvider(), permanent: true);
+    Get.put<DeviceStatusService>(
+      DeviceStatusService(
+        Get.find<InternetProvider>(),
+        Get.find<SctmRepository>(),
+        Get.find<SettingsRepository>(),
+        Get.find<MealsRepository>(),
+        Get.find<SessionService>(),
+      ),
       permanent: true,
     );
   }

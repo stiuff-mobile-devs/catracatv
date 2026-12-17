@@ -1,21 +1,15 @@
-import 'package:catracatv/app/data/services/screen_orientation_service.dart';
 import 'package:catracatv/app/modules/login/controller/login_status.dart';
 import 'package:catracatv/app/modules/login/data/device_code.dart';
 import 'package:catracatv/app/modules/login/data/login_failure.dart';
 import 'package:catracatv/app/modules/login/services/login_service.dart';
-import 'package:catracatv/app/routes/app_routes.dart';
+import 'package:catracatv/app/routes/session_navigation.dart';
 import 'package:get/get.dart';
 
 /// Estado da tela de login.
 class LoginController extends GetxController {
-  LoginController(
-    this._loginService,
-    this._orientationService, {
-    this.initialStatus,
-  });
+  LoginController(this._loginService, {this.initialStatus});
 
   final LoginService _loginService;
-  final ScreenOrientationService _orientationService;
 
   /// Motivo de a pessoa ter voltado ao login, mostrado antes do QR code.
   final LoginStatus? initialStatus;
@@ -58,8 +52,6 @@ class LoginController extends GetxController {
     }
   }
 
-  Future<void> toggleOrientation() => _orientationService.toggle();
-
   Future<void> _startDeviceLogin() {
     status.value = LoginStatus.generatingCode;
     code.value = null;
@@ -82,7 +74,7 @@ class LoginController extends GetxController {
   Future<void> _finish(Future<void> login) async {
     try {
       await login;
-      if (!isClosed) Get.offAllNamed(Routes.home);
+      if (!isClosed) enterHome();
     } on LoginException catch (e) {
       final failed = _statusFor(e.failure);
       if (failed == null || isClosed) return;

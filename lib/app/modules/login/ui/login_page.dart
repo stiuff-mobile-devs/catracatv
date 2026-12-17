@@ -94,7 +94,6 @@ class LoginPage extends GetView<LoginController> {
     status: status,
     onRetry: controller.retry,
     onSignInManually: controller.signInManually,
-    onRotateScreen: controller.toggleOrientation,
   );
 }
 

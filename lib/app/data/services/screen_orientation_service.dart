@@ -23,13 +23,11 @@ class ScreenOrientationService extends GetxService {
     }
   }
 
-  /// Passa para a próxima orientação. Se a gravação falhar, a troca vale até o
-  /// app fechar.
-  Future<void> toggle() async {
-    final next = current.value.next;
-    current.value = next;
+  /// Se a gravação falhar, a troca vale até o app fechar.
+  Future<void> select(ScreenOrientation orientation) async {
+    current.value = orientation;
     try {
-      await _repository.saveOrientation(next);
+      await _repository.saveOrientation(orientation);
     } catch (_) {
       debugPrint('Não foi possível salvar a orientação.');
     }

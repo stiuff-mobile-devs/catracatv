@@ -42,6 +42,14 @@ class SessionService extends GetxService {
   /// precisa entrar de novo para falar com os servidores.
   final RxBool needsNewLogin = false.obs;
 
+  /// O acesso está sendo renovado agora, sem a pessoa fazer nada.
+  final RxBool renewing = false.obs;
+
+  /// A última renovação falhou por falta de resposta. Tenta de novo sozinha.
+  final RxBool renewalPending = false.obs;
+
+  Future<OperatorCheck>? _runningCheck;
+
   /// Dias até a TV exigir um novo login. Negativo quando o prazo venceu.
   int? get daysLeft {
     final session = current.value;
@@ -74,6 +82,7 @@ class SessionService extends GetxService {
         ),
       );
       needsNewLogin.value = false;
+      renewalPending.value = false;
     } catch (e) {
       await _repository.signOut();
       throw switch (e) {
@@ -110,7 +119,23 @@ class SessionService extends GetxService {
 
   /// Confere de novo se a pessoa é operadora. Só uma resposta clara de que não
   /// é encerra a sessão; falha de rede ou do serviço, não.
-  Future<OperatorCheck> revalidate() async {
+  Future<OperatorCheck> revalidate() =>
+      _runningCheck ??= _trackedCheck().whenComplete(() {
+        _runningCheck = null;
+      });
+
+  Future<OperatorCheck> _trackedCheck() async {
+    renewing.value = true;
+    try {
+      final check = await _check();
+      renewalPending.value = check == OperatorCheck.unavailable;
+      return check;
+    } finally {
+      renewing.value = false;
+    }
+  }
+
+  Future<OperatorCheck> _check() async {
     final session = current.value;
     if (session == null) return OperatorCheck.unavailable;
     try {

@@ -3,6 +3,8 @@ import 'package:catracatv/app/data/meals/meals_repository.dart';
 import 'package:catracatv/app/data/network/network_guard.dart';
 import 'package:catracatv/app/data/sctm/sctm_repository.dart';
 import 'package:catracatv/app/data/services/app_info_service.dart';
+import 'package:catracatv/app/data/services/device_status_service.dart';
+import 'package:catracatv/app/data/services/restaurant_service.dart';
 import 'package:catracatv/app/data/services/screen_orientation_service.dart';
 import 'package:catracatv/app/data/services/session_service.dart';
 import 'package:catracatv/app/data/session/operator_session.dart';
@@ -12,7 +14,6 @@ import 'package:catracatv/app/modules/login/controller/login_status.dart';
 import 'package:catracatv/app/modules/login/ui/widgets/login_status_message.dart';
 import 'package:catracatv/app/ui/app_texts.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -38,6 +39,7 @@ void main() {
 
     final settings = SettingsRepository(FakeSettingsProvider());
     Get.put<SettingsRepository>(settings, permanent: true);
+    Get.put<RestaurantService>(RestaurantService(settings), permanent: true);
     Get.put<SctmRepository>(FakeSctmRepository(), permanent: true);
     Get.put<MealsRepository>(
       MealsRepository(FakeMealsProvider()),
@@ -53,6 +55,16 @@ void main() {
 
     sessionRepository = FakeSessionRepository()..saved = savedSession;
     Get.put<SessionService>(SessionService(sessionRepository), permanent: true);
+    Get.put<DeviceStatusService>(
+      DeviceStatusService(
+        FakeInternetProvider(),
+        Get.find<SctmRepository>(),
+        settings,
+        Get.find<MealsRepository>(),
+        Get.find<SessionService>(),
+      ),
+      permanent: true,
+    );
     Get.put<http.Client>(
       MockClient((_) async => throw http.ClientException('sem rede')),
       permanent: true,
@@ -87,33 +99,6 @@ void main() {
 
     await tester.pump(const Duration(seconds: 1));
     await finishTransition(tester);
-    expect(find.text(AppTexts.loginTitle), findsOneWidget);
-  });
-
-  testWidgets('botão Girar tela gira sem sair do login', (tester) async {
-    await openApp(tester);
-    await tester.pump(const Duration(seconds: 2));
-    await finishTransition(tester);
-
-    // Quantos botões há antes depende de o secrets.dart estar preenchido.
-    bool onRotate() => Focus.of(
-      tester.element(find.text(AppTexts.rotateScreen)),
-    ).hasPrimaryFocus;
-    for (var i = 0; i < 3 && !onRotate(); i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump();
-    }
-    expect(onRotate(), isTrue);
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await tester.pump(const Duration(seconds: 1));
-    expect(
-      orientationService.current.value,
-      ScreenOrientation.portraitReversed,
-    );
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await tester.pump(const Duration(seconds: 1));
-    expect(orientationService.current.value, ScreenOrientation.landscape);
     expect(find.text(AppTexts.loginTitle), findsOneWidget);
   });
 
@@ -197,7 +182,7 @@ void main() {
           await tester.pump(const Duration(seconds: 2));
           await finishTransition(tester);
           expectInside(AppTexts.loginTitle);
-          expectInside(AppTexts.rotateScreen);
+          expectInside(AppTexts.settings);
           expect(tester.takeException(), isNull);
         },
       );

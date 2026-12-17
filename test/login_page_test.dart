@@ -41,7 +41,6 @@ void main() {
         SessionService(sessionRepository),
         missingConfig: const [],
       ),
-      ScreenOrientationService(SettingsRepository(FakeSettingsProvider())),
       // Com um motivo inicial, a tela não começa o login sozinha.
       initialStatus: status,
     );
@@ -49,6 +48,9 @@ void main() {
       controller.code.value = fakeDeviceCode;
     }
     Get.put<LoginController>(controller);
+    Get.put<ScreenOrientationService>(
+      ScreenOrientationService(SettingsRepository(FakeSettingsProvider())),
+    );
 
     await tester.pumpWidget(
       MaterialApp(
@@ -112,7 +114,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowDown);
       expectFocusOn(tester, AppTexts.signInManually);
       await press(tester, LogicalKeyboardKey.arrowDown);
-      expectFocusOn(tester, AppTexts.rotateScreen);
+      expectFocusOn(tester, AppTexts.settings);
       await press(tester, LogicalKeyboardKey.arrowUp);
       expectFocusOn(tester, AppTexts.signInManually);
     });

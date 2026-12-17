@@ -29,7 +29,7 @@ class TvButton extends StatelessWidget {
       autofocus: autofocus,
       focusNode: focusNode,
       width: width,
-      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,

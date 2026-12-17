@@ -1,4 +1,3 @@
-import 'package:catracatv/app/data/services/screen_orientation_service.dart';
 import 'package:catracatv/app/data/services/session_service.dart';
 import 'package:catracatv/app/modules/login/controller/login_controller.dart';
 import 'package:catracatv/app/modules/login/controller/login_status.dart';
@@ -30,7 +29,6 @@ class LoginBindings implements Bindings {
     Get.lazyPut<LoginController>(
       () => LoginController(
         Get.find<LoginService>(),
-        Get.find<ScreenOrientationService>(),
         initialStatus: reason is LoginStatus ? reason : null,
       ),
     );

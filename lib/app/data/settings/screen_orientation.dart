@@ -9,6 +9,4 @@ enum ScreenOrientation {
   const ScreenOrientation(this.quarterTurns);
 
   final int quarterTurns;
-
-  ScreenOrientation get next => values[(index + 1) % values.length];
 }

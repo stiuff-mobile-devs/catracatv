@@ -86,18 +86,23 @@ void main() {
 
   test('status: 200 é ativo, outro código não, e vai sem token', () async {
     late http.Request sent;
-    expect(
-      await repository((request) async {
-        sent = request;
-        return http.Response('', 200);
-      }).isAvailable(),
-      isTrue,
-    );
+    final up = await repository((request) async {
+      sent = request;
+      return http.Response(
+        '',
+        200,
+        headers: {'date': 'Mon, 05 Jan 2026 15:00:00 GMT'},
+      );
+    }).getStatus();
+    expect(up.available, isTrue);
+    expect(up.serverTime, DateTime.utc(2026, 1, 5, 15));
     expect(sent.url.hasQuery, isFalse);
-    expect(
-      await repository((_) async => http.Response('', 503)).isAvailable(),
-      isFalse,
-    );
+
+    final down = await repository(
+      (_) async => http.Response('', 503, headers: {'date': 'ontem'}),
+    ).getStatus();
+    expect(down.available, isFalse);
+    expect(down.serverTime, isNull);
   });
 
   test('sem configuração, não faz nenhuma chamada', () {

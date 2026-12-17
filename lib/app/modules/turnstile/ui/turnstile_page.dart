@@ -1,5 +1,6 @@
 import 'package:catracatv/app/data/sctm/area.dart';
 import 'package:catracatv/app/ui/app_texts.dart';
+import 'package:catracatv/app/ui/widgets/settings_button.dart';
 import 'package:catracatv/app/ui/widgets/tv_background.dart';
 import 'package:catracatv/app/ui/widgets/tv_button.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +41,8 @@ class TurnstilePage extends StatelessWidget {
                 label: AppTexts.back,
                 onPressed: Get.back,
               ),
+              const SizedBox(height: 24),
+              const SettingsButton(),
             ],
           ),
         ),

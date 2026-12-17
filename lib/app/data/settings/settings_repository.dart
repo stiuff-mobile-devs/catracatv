@@ -11,6 +11,8 @@ class SettingsRepository {
   static const _orientationKey = 'screen_orientation';
   static const _areasKey = 'last_areas';
   static const _selectedAreaKey = 'selected_area';
+  static const _opensDirectlyKey = 'opens_turnstile_directly';
+  static const _keepsAwakeKey = 'keeps_screen_awake';
 
   final SettingsProvider _provider;
 
@@ -46,4 +48,18 @@ class SettingsRepository {
 
   Future<void> saveSelectedArea(Area area) =>
       _provider.write(_selectedAreaKey, jsonEncode(area));
+
+  Future<bool> getOpensTurnstileDirectly() => _readFlag(_opensDirectlyKey);
+
+  Future<void> saveOpensTurnstileDirectly(bool value) =>
+      _provider.write(_opensDirectlyKey, '$value');
+
+  Future<bool> getKeepsScreenAwake() => _readFlag(_keepsAwakeKey);
+
+  Future<void> saveKeepsScreenAwake(bool value) =>
+      _provider.write(_keepsAwakeKey, '$value');
+
+  /// As duas preferências vêm ligadas.
+  Future<bool> _readFlag(String key) async =>
+      await _provider.read(key) != 'false';
 }

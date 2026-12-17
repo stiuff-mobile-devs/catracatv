@@ -1,5 +1,6 @@
 import 'package:catracatv/app/modules/login/controller/login_status.dart';
 import 'package:catracatv/app/ui/app_texts.dart';
+import 'package:catracatv/app/ui/widgets/settings_button.dart';
 import 'package:catracatv/app/ui/widgets/tv_button.dart';
 import 'package:flutter/material.dart';
 
@@ -11,13 +12,11 @@ class LoginActions extends StatefulWidget {
     required this.status,
     required this.onRetry,
     required this.onSignInManually,
-    required this.onRotateScreen,
   });
 
   final LoginStatus status;
   final VoidCallback onRetry;
   final VoidCallback onSignInManually;
-  final VoidCallback onRotateScreen;
 
   @override
   State<LoginActions> createState() => _LoginActionsState();
@@ -83,13 +82,7 @@ class _LoginActionsState extends State<LoginActions> {
           onPressed: widget.onSignInManually,
         ),
         const SizedBox(height: 24),
-        TvButton(
-          key: const ValueKey('rotate'),
-          width: _buttonWidth,
-          icon: Icons.screen_rotation,
-          label: AppTexts.rotateScreen,
-          onPressed: widget.onRotateScreen,
-        ),
+        const SettingsButton(width: _buttonWidth),
       ],
     );
   }

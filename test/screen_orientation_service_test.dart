@@ -19,22 +19,8 @@ void main() {
     expect(service.current.value, ScreenOrientation.portrait);
   });
 
-  test('alterna entre as três posições e volta ao início', () async {
-    final service = createService();
-    final seen = <ScreenOrientation>[];
-    for (var i = 0; i < 3; i++) {
-      await service.toggle();
-      seen.add(service.current.value);
-    }
-    expect(seen, [
-      ScreenOrientation.portraitReversed,
-      ScreenOrientation.landscape,
-      ScreenOrientation.portrait,
-    ]);
-  });
-
   test('a escolha continua depois de reabrir o app', () async {
-    await createService().toggle();
+    await createService().select(ScreenOrientation.portraitReversed);
 
     final reopened = createService();
     await reopened.load();
@@ -54,7 +40,7 @@ void main() {
     await service.load();
     expect(service.current.value, ScreenOrientation.portrait);
 
-    await service.toggle();
+    await service.select(ScreenOrientation.portraitReversed);
     expect(service.current.value, ScreenOrientation.portraitReversed);
   });
 }

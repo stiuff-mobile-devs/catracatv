@@ -17,8 +17,10 @@ dependencies:
   hive_ce: ^2.25.0
   hive_ce_flutter: ^2.6.2
   http: ^1.7.0
+  internet_connection_checker_plus: ^3.0.0
   package_info_plus: ^10.2.2
   qr_flutter: ^4.1.0
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

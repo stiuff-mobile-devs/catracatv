@@ -17,5 +17,5 @@ class SctmRepository {
     ];
   }
 
-  Future<bool> isAvailable() => _provider.fetchStatus();
+  Future<SctmStatus> getStatus() => _provider.fetchStatus();
 }

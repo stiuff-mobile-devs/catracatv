@@ -1,6 +1,8 @@
+import 'package:catracatv/app/data/network/internet_provider.dart';
 import 'package:catracatv/app/data/meals/meals_provider.dart';
 import 'package:catracatv/app/data/meals/operator_transaction_offline.dart';
 import 'package:catracatv/app/data/sctm/area.dart';
+import 'package:catracatv/app/data/sctm/sctm_provider.dart';
 import 'package:catracatv/app/data/sctm/sctm_repository.dart';
 import 'package:catracatv/app/data/firebase/auth_user.dart';
 import 'package:catracatv/app/data/session/operator_group.dart';
@@ -9,6 +11,7 @@ import 'package:catracatv/app/data/session/session_repository.dart';
 import 'package:catracatv/app/modules/login/data/device_code.dart';
 import 'package:catracatv/app/modules/login/data/login_repository.dart';
 import 'package:catracatv/app/data/services/app_info_service.dart';
+import 'package:catracatv/app/data/settings/screen_awake_provider.dart';
 import 'package:catracatv/app/data/settings/settings_provider.dart';
 
 /// Guarda as preferências em memória, sem Hive.
@@ -51,6 +54,7 @@ class FakeSessionRepository implements SessionRepository {
 
   Object? signInError;
   Object? groupsError;
+  Future<void>? groupsDelay;
   int signOutCount = 0;
   int groupsCalls = 0;
 
@@ -72,6 +76,7 @@ class FakeSessionRepository implements SessionRepository {
   @override
   Future<List<OperatorGroup>> fetchGroups(String email) async {
     groupsCalls++;
+    await groupsDelay;
     if (groupsError case final error?) throw error;
     return groups;
   }
@@ -160,8 +165,15 @@ class FakeSctmRepository implements SctmRepository {
     return areas;
   }
 
+  /// Hora informada pelo servidor; `null` é uma resposta sem hora.
+  DateTime? Function() serverTime = DateTime.now;
+  bool statusFails = false;
+
   @override
-  Future<bool> isAvailable() async => available;
+  Future<SctmStatus> getStatus() async {
+    if (statusFails) throw const SctmException();
+    return SctmStatus(available: available, serverTime: serverTime());
+  }
 }
 
 /// Refeições guardadas, em memória.
@@ -182,3 +194,25 @@ String fakeMeal(int number, {bool isSynced = false}) =>
       entryTime: DateTime(2026, 1, 5, 12),
       isSynced: isSynced,
     ).toStorage();
+
+class FakeInternetProvider implements InternetProvider {
+  bool connected = true;
+  Object? error;
+
+  @override
+  Future<bool> hasAccess() async {
+    if (error case final error?) throw error;
+    return connected;
+  }
+}
+
+class FakeScreenAwakeProvider implements ScreenAwakeProvider {
+  final List<bool> applied = [];
+  bool fails = false;
+
+  @override
+  Future<void> apply({required bool keepAwake}) async {
+    if (fails) throw Exception('falha simulada');
+    applied.add(keepAwake);
+  }
+}

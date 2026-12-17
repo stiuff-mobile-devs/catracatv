@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:catracatv/app/config/secrets.dart';
 import 'package:catracatv/app/data/network/network_guard.dart';
@@ -8,6 +9,13 @@ import 'package:http/http.dart' as http;
 /// O SCTM respondeu com erro ou num formato inesperado.
 class SctmException implements Exception {
   const SctmException();
+}
+
+class SctmStatus {
+  const SctmStatus({required this.available, this.serverTime});
+
+  final bool available;
+  final DateTime? serverTime;
 }
 
 /// Chamadas ao SCTM, as mesmas do UFF Mobile Plus. O token vai no endereço:
@@ -51,8 +59,22 @@ class SctmProvider {
     throw const SctmException();
   }
 
-  Future<bool> fetchStatus() async =>
-      (await _get(statusHost, statusPath)).statusCode == 200;
+  Future<SctmStatus> fetchStatus() async {
+    final response = await _get(statusHost, statusPath);
+    return SctmStatus(
+      available: response.statusCode == 200,
+      serverTime: _dateOf(response),
+    );
+  }
+
+  /// Hora do servidor, que vem em toda resposta HTTP.
+  static DateTime? _dateOf(http.Response response) {
+    try {
+      return HttpDate.parse(response.headers['date']!);
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<http.Response> _get(
     String host,
