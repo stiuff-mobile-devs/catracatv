@@ -1,4 +1,3 @@
-import 'package:catracatv/app/data/sctm/area.dart';
 import 'package:catracatv/app/modules/home/bindings/home_bindings.dart';
 import 'package:catracatv/app/modules/home/ui/home_page.dart';
 import 'package:catracatv/app/modules/login/bindings/login_bindings.dart';
@@ -7,6 +6,7 @@ import 'package:catracatv/app/modules/settings/bindings/settings_bindings.dart';
 import 'package:catracatv/app/modules/settings/ui/settings_page.dart';
 import 'package:catracatv/app/modules/splash/bindings/splash_bindings.dart';
 import 'package:catracatv/app/modules/splash/ui/splash_page.dart';
+import 'package:catracatv/app/modules/turnstile/bindings/turnstile_bindings.dart';
 import 'package:catracatv/app/modules/turnstile/ui/turnstile_page.dart';
 import 'package:catracatv/app/routes/app_routes.dart';
 import 'package:get/get.dart';
@@ -35,7 +35,8 @@ abstract final class AppPages {
     ),
     GetPage(
       name: Routes.turnstile,
-      page: () => TurnstilePage(area: Get.arguments as Area),
+      page: () => const TurnstilePage(),
+      binding: TurnstileBindings(),
     ),
   ];
 }

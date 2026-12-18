@@ -1,7 +1,6 @@
 import 'package:catracatv/app/data/sctm/area.dart';
-import 'package:catracatv/app/ui/app_colors.dart';
 import 'package:catracatv/app/ui/widgets/tv_focusable.dart';
-import 'package:catracatv/app/ui/widgets/uff_logo.dart';
+import 'package:catracatv/app/ui/widgets/restaurant_photo.dart';
 import 'package:flutter/material.dart';
 
 /// Cartão de um restaurante. Com [wide], a foto fica ao lado do nome.
@@ -22,7 +21,7 @@ class RestaurantCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final children = [
-      Expanded(flex: wide ? 2 : 3, child: _Photo(area.id)),
+      Expanded(flex: wide ? 2 : 3, child: RestaurantPhoto(area.id)),
       Expanded(
         flex: wide ? 3 : 1,
         child: Center(
@@ -54,37 +53,6 @@ class RestaurantCard extends StatelessWidget {
           children: children,
         ),
       ),
-    );
-  }
-}
-
-class _Photo extends StatelessWidget {
-  const _Photo(this.areaId);
-
-  /// Foto de cada restaurante, pelo id no SCTM. Os outros usam o logo da UFF.
-  static const _photos = {
-    4: 'gragoata',
-    9: 'praia_vermelha',
-    12: 'veterinaria',
-    13: 'huap',
-    14: 'reitoria',
-  };
-
-  final int areaId;
-
-  @override
-  Widget build(BuildContext context) {
-    final photo = _photos[areaId];
-    if (photo == null) {
-      return const ColoredBox(
-        color: AppColors.darkBlue,
-        child: Center(child: UffLogo(width: 160)),
-      );
-    }
-    return Image.asset(
-      'assets/restaurants/$photo.jpg',
-      fit: BoxFit.cover,
-      excludeFromSemantics: true,
     );
   }
 }

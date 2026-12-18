@@ -13,6 +13,8 @@ import 'package:catracatv/app/modules/login/data/login_repository.dart';
 import 'package:catracatv/app/data/services/app_info_service.dart';
 import 'package:catracatv/app/data/settings/screen_awake_provider.dart';
 import 'package:catracatv/app/data/settings/settings_provider.dart';
+import 'package:catracatv/app/modules/turnstile/data/menu/menu_cache_provider.dart';
+import 'package:catracatv/app/modules/turnstile/data/menu/menu_provider.dart';
 
 /// Guarda as preferências em memória, sem Hive.
 class FakeSettingsProvider implements SettingsProvider {
@@ -216,3 +218,65 @@ class FakeScreenAwakeProvider implements ScreenAwakeProvider {
     applied.add(keepAwake);
   }
 }
+
+/// Firestore do cardápio simulado. As refeições são fictícias.
+class FakeMenuProvider implements MenuProvider {
+  Map<String, dynamic> document = const {};
+  List<Map<String, dynamic>> latest = const [];
+  Object? error;
+  int documentCalls = 0;
+  int latestCalls = 0;
+
+  @override
+  Future<Map<String, dynamic>> fetchMenuDocument() async {
+    documentCalls++;
+    if (error case final error?) throw error;
+    return document;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchLatestMeals() async {
+    latestCalls++;
+    if (error case final error?) throw error;
+    return latest;
+  }
+}
+
+/// Cópia do cardápio em memória, sem Hive.
+class FakeMenuCacheProvider implements MenuCacheProvider {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+}
+
+/// Campos de uma refeição como vêm do Firestore. Pratos fictícios.
+Map<String, dynamic> fakeMenuFields(
+  DateTime date, {
+  String main = 'Prato de teste',
+  String? campus,
+}) => {
+  'date': date.toString(),
+  'main': main,
+  'main_ingr': 'Ingredientes de teste',
+  'garnish': 'Guarnição de teste',
+  'side': 'Arroz e feijão',
+  'salad1': 'Alface',
+  'salad2': '-',
+  'dessert': 'Fruta',
+  'observ': '',
+  'campus': ?campus,
+};
+
+/// Documento `cardapio/refeicoes` com as refeições de [meals] (sigla → datas).
+Map<String, dynamic> fakeMenuDocument(Map<String, List<DateTime>> meals) => {
+  'refeicoes': {
+    for (final MapEntry(key: campus, value: dates) in meals.entries)
+      campus: {
+        for (final date in dates) date.toIso8601String(): fakeMenuFields(date),
+      },
+  },
+};

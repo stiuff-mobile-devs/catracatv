@@ -75,7 +75,7 @@ void main() {
       await app.open(tester);
       expect(find.text(fakeAreas.first.name), findsOneWidget);
       await press(tester, LogicalKeyboardKey.select);
-      expect(find.text(AppTexts.turnstileUnderConstruction), findsOneWidget);
+      expect(find.text(AppTexts.refreshMenu), findsOneWidget);
     });
   });
 
@@ -145,7 +145,7 @@ void main() {
     await app.open(tester);
     await press(tester, LogicalKeyboardKey.arrowRight);
     await press(tester, LogicalKeyboardKey.select);
-    expect(find.text(AppTexts.turnstileUnderConstruction), findsOneWidget);
+    expect(find.text(AppTexts.refreshMenu), findsOneWidget);
     expect(find.text(fakeAreas[1].name), findsOneWidget);
     expect(await app.settingsRepository.getSelectedArea(), fakeAreas[1]);
 

@@ -111,5 +111,33 @@ abstract final class AppTexts {
   static String version(String version) => 'Versão $version';
 
   // Catraca
-  static const turnstileUnderConstruction = 'Catraca em construção';
+  static const refreshMenu = 'Atualizar cardápio';
+  static const refreshingMenu = 'Atualizando…';
+
+  // Cardápio (os mesmos rótulos do UFF Mobile Plus)
+  static const loadingMenu = 'Buscando o cardápio…';
+  static const menuUnavailable = 'Cardápio indisponível';
+  static const mainDish = 'Prato Principal';
+  static const garnish = 'Guarnição';
+  static const sideDish = 'Acompanhamento';
+  static const salad1 = 'Salada 1';
+  static const salad2 = 'Salada 2';
+  static const dessert = 'Sobremesa';
+  static const notes = 'Observações';
+  static const menuSubjectToChange = 'Cardápio sujeito a alterações.';
+  static const today = 'Hoje';
+  static const tomorrow = 'Amanhã';
+  static const latestPublishedMenu = 'Último cardápio publicado';
+  static const weekdays = [
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira',
+    'Sábado',
+    'Domingo',
+  ];
+
+  static String menuTitle({required bool lunch}) =>
+      'Cardápio do ${lunch ? 'almoço' : 'jantar'}';
 }

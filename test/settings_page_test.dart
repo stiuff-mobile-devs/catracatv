@@ -339,11 +339,11 @@ void main() {
   testWidgets('abre da catraca e Voltar retorna a ela', (tester) async {
     await app.open(tester);
     await press(tester, LogicalKeyboardKey.select);
-    expect(find.text(AppTexts.turnstileUnderConstruction), findsOneWidget);
+    expect(find.text(AppTexts.refreshMenu), findsOneWidget);
     await tapOn(tester, AppTexts.settings);
     await tester.binding.handlePopRoute();
     await settle(tester);
-    expect(find.text(AppTexts.turnstileUnderConstruction), findsOneWidget);
+    expect(find.text(AppTexts.refreshMenu), findsOneWidget);
   });
 
   group('ligar direto na catraca', () {

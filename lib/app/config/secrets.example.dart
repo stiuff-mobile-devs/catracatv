@@ -30,4 +30,11 @@ abstract final class Secrets {
   static const sctmAreasPath = '';
   static const sctmStatusHost = '';
   static const sctmStatusPath = '';
+
+  // Firebase do cardápio (o mesmo do UFF Mobile Plus). Sem ele, a TV
+  // funciona sem mostrar o cardápio.
+  static const cardapioApiKey = '';
+  static const cardapioAppId = '';
+  static const cardapioSenderId = '';
+  static const cardapioProjectId = '';
 }

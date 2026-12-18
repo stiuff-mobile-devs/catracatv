@@ -11,6 +11,8 @@ import 'package:catracatv/app/data/settings/settings_repository.dart';
 import 'package:catracatv/app/modules/login/controller/login_controller.dart';
 import 'package:catracatv/app/modules/login/services/login_service.dart';
 import 'package:catracatv/app/modules/login/ui/login_page.dart';
+import 'package:catracatv/app/modules/turnstile/data/menu/menu_cache_provider.dart';
+import 'package:catracatv/app/modules/turnstile/data/menu/menu_provider.dart';
 import 'package:catracatv/app/routes/app_pages.dart';
 import 'package:catracatv/app/routes/app_routes.dart';
 import 'package:catracatv/app/ui/widgets/screen_rotator.dart';
@@ -30,6 +32,8 @@ class HomeHarness {
   final internet = FakeInternetProvider();
   final awakeProvider = FakeScreenAwakeProvider();
   final login = FakeLoginRepository();
+  final menu = FakeMenuProvider();
+  final menuCache = FakeMenuCacheProvider();
   Duration timeZoneOffset = const Duration(hours: -3);
 
   late final settingsRepository = SettingsRepository(settings);
@@ -64,6 +68,8 @@ class HomeHarness {
     Get.put<RestaurantService>(restaurant, permanent: true);
     Get.put<ScreenAwakeService>(awake, permanent: true);
     Get.put<AppInfoService>(FakeAppInfoService(), permanent: true);
+    Get.put<MenuProvider>(menu, permanent: true);
+    Get.put<MenuCacheProvider>(menuCache, permanent: true);
     Get.put<DeviceStatusService>(
       DeviceStatusService(
         internet,

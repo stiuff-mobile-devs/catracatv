@@ -25,3 +25,15 @@ List<String> get missingSecrets => [
   }.entries)
     if (value.isEmpty) key,
 ];
+
+/// Nomes dos valores vazios do cardápio. Não impedem o login: sem eles, a TV
+/// só não mostra o cardápio.
+List<String> get missingMenuSecrets => [
+  for (final MapEntry(:key, :value) in const {
+    'cardapioApiKey': Secrets.cardapioApiKey,
+    'cardapioAppId': Secrets.cardapioAppId,
+    'cardapioSenderId': Secrets.cardapioSenderId,
+    'cardapioProjectId': Secrets.cardapioProjectId,
+  }.entries)
+    if (value.isEmpty) key,
+];
